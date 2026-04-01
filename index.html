@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Atelier | Bespoke Tailoring Experience</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#570013',
+            'primary-container': '#800020',
+            secondary: '#735c00',
+            'secondary-fixed': '#ffe088',
+            surface: '#fcf9f8',
+            'surface-container-low': '#f6f3f2',
+            'surface-container-lowest': '#ffffff',
+            'on-surface': '#1c1b1b',
+            'on-surface-variant': '#584141',
+          },
+          fontFamily: {
+            headline: ['Noto Serif', 'serif'],
+            body: ['Manrope', 'sans-serif'],
+          }
+        }
+      }
+    }
+    </script>
+
+    <!-- Core Design System CSS -->
+    <style>
+        :root {
+            --primary: #570013;
+            --primary-container: #800020;
+            --secondary: #735c00;
+            --surface: #fcf9f8;
+            --ease-sartorial: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        body { background-color: var(--surface); margin: 0; overflow-x: hidden; }
+        .glass { background: rgba(252, 249, 248, 0.8); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .bg-velvet { background: radial-gradient(circle at center, var(--primary-container), var(--primary)); }
+        .shadow-premium { box-shadow: 0 20px 40px rgba(88, 65, 65, 0.08); }
+        .stitch-underline { position: relative; }
+        .stitch-underline::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background-color: var(--secondary); transition: width 400ms var(--ease-sartorial); }
+        .stitch-underline:hover::after { width: 100%; }
+        #root { opacity: 0; transition: opacity 0.8s var(--ease-sartorial); }
+        #root.loaded { opacity: 1; }
+    </style>
+
+    <!-- Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-secondary-fixed selection:text-primary">
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="react">
+        const { useState, useEffect, useRef } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        /* --- Components --- */
+
+        const Navbar = () => {
+            const [isScrolled, setIsScrolled] = useState(false);
+            useEffect(() => {
+                const handleScroll = () => setIsScrolled(window.scrollY > 20);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            return (
+                <nav className={`fixed w-full top-0 z-50 transition-all duration-500 ${isScrolled ? 'glass py-3 shadow-sm' : 'bg-transparent py-5'}`}>
+                    <div className="flex justify-between items-center px-10 max-w-[1400px] mx-auto w-full">
+                        <motion.a initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="text-2xl font-bold tracking-[0.2em] text-primary uppercase font-headline" href="#">The Atelier</motion.a>
+                        <div className="hidden md:flex items-center gap-12">
+                            {['Home', 'Services', 'Gallery', 'Contact'].map((item) => (
+                                <a key={item} className="font-headline tracking-widest text-on-surface hover:text-primary transition-all text-xs uppercase stitch-underline" href={`#${item.toLowerCase()}`}>{item}</a>
+                            ))}
+                        </div>
+                        <button className="bg-primary text-on-primary px-8 py-3 font-body text-xs font-bold tracking-[0.1em] uppercase hover:opacity-90 transition-all shadow-premium">Consultation</button>
+                    </div>
+                </nav>
+            );
+        };
+
+        const Hero = () => (
+            <section className="relative h-screen flex items-center justify-center overflow-hidden pt-20" id="home">
+                <div className="absolute inset-0 z-0 scale-105">
+                    <img className="w-full h-full object-cover grayscale-[20%] contrast-[110%]" src="https://images.unsplash.com/photo-1598257006736-c3d975557713?q=80&w=2070&auto=format&fit=crop" alt="Bespoke atelier" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary-container/60 mix-blend-multiply"></div>
+                    <div className="absolute inset-0 bg-velvet opacity-40 mix-blend-overlay"></div>
+                </div>
+                <div className="relative z-10 text-center px-8 max-w-5xl mx-auto">
+                    <motion.span initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="inline-block font-headline text-secondary-fixed text-sm md:text-md mb-6 tracking-[0.4em] uppercase">Bespoke Excellence Since 1994</motion.span>
+                    <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="font-headline text-5xl md:text-9xl text-white font-bold leading-[1.1] mb-12">Perfect Fit, <br/><span className="italic font-normal">Perfect Style</span></motion.h1>
+                    <div className="flex flex-col md:flex-row gap-8 justify-center items-center mt-12">
+                        <a className="px-12 py-5 bg-primary text-on-primary font-body font-bold text-xs tracking-widest uppercase hover:translate-y-[-2px] transition-all shadow-premium" href="#contact">Book Your Consultation</a>
+                        <a className="px-12 py-5 border-b border-secondary-fixed text-white font-headline text-sm tracking-wide hover:text-secondary-fixed transition-all" href="#gallery">View The Gallery</a>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Services = () => (
+            <section className="py-40 bg-surface" id="services">
+                <div className="max-w-[1400px] mx-auto px-10">
+                    <div className="flex flex-col md:flex-row justify-between items-end mb-24 gap-12">
+                        <div className="max-w-3xl">
+                            <h2 className="font-headline text-5xl md:text-6xl text-primary font-bold mb-8 italic">The Master's Touch</h2>
+                            <p className="text-on-surface-variant text-xl leading-relaxed max-w-2xl font-light">From the initial sketch to the final stitch, our services represent the pinnacle of artisanal tailoring.</p>
+                        </div>
+                        <span className="font-headline text-secondary text-2xl font-bold tracking-widest uppercase opacity-40">Our Expertise</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+                        {[
+                            { title: "Custom Stitching", icon: "straighten" },
+                            { title: "Bridal Dresses", icon: "celebration" },
+                            { title: "Alterations", icon: "edit_square" }
+                        ].map((s, i) => (
+                            <motion.div key={i} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} className="group bg-surface-container-lowest p-12 hover:shadow-premium transition-all duration-700">
+                                <div className="mb-10 text-primary w-16 h-16 flex items-center justify-center bg-surface-container-low"><span className="material-symbols-outlined text-4xl">{s.icon}</span></div>
+                                <h3 className="font-headline text-3xl font-bold text-primary mb-6">{s.title}</h3>
+                                <p className="text-on-surface-variant leading-[1.8] mb-12 text-lg font-light">Bespoke excellence tailored specifically to your measurements and style preferences.</p>
+                                <div className="w-12 h-0.5 bg-secondary group-hover:w-full transition-all duration-700"></div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Gallery = () => {
+            const images = [
+                { src: "https://images.unsplash.com/photo-1594932224828-b4b057b7d6ee?q=80&w=2070&auto=format&fit=crop", span: "md:col-span-2 md:row-span-2" },
+                { src: "https://images.unsplash.com/photo-1520975916090-3105956dac38?q=80&w=2070&auto=format&fit=crop", span: "md:col-span-1 md:row-span-1" },
+                { src: "https://images.unsplash.com/photo-1511210352396-54402927230b?q=80&w=2070&auto=format&fit=crop", span: "md:col-span-1 md:row-span-1" },
+                { src: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=2070&auto=format&fit=crop", span: "md:col-span-2 md:row-span-1" }
+            ];
+            return (
+                <section className="py-40 bg-surface-container-low overflow-hidden" id="gallery">
+                    <div className="max-w-[1400px] mx-auto px-10">
+                        <div className="text-center mb-24">
+                            <h2 className="font-headline text-5xl text-primary font-bold italic mb-6">Sartorial Gallery</h2>
+                            <div className="w-24 h-0.5 bg-secondary mx-auto"></div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 md:auto-rows-[400px]">
+                            {images.map((img, i) => (
+                                <motion.div key={i} className={`${img.span} relative overflow-hidden rounded-sm shadow-premium group`}>
+                                    <img className="w-full h-full object-cover transition-transform duration-[1500ms] group-hover:scale-110" src={img.src} alt="Gallery item" />
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Testimonial = () => (
+            <section className="py-40 bg-primary relative overflow-hidden">
+                <div className="max-w-4xl mx-auto px-10 text-center text-on-primary">
+                    <span className="material-symbols-outlined text-secondary-fixed text-9xl mb-12 opacity-30" style={{fontVariationSettings: "'FILL' 1"}}>format_quote</span>
+                    <p className="font-headline text-3xl md:text-5xl italic leading-[1.6] mb-16 tracking-tight font-light">"The attention to detail at The Atelier is simply unmatched. My wedding dress was a work of art."</p>
+                    <div className="flex flex-col items-center">
+                        <div className="w-24 h-24 rounded-full border-2 border-secondary-fixed mb-8 overflow-hidden p-1 shadow-premium">
+                            <img className="w-full h-full object-cover rounded-full" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1976&auto=format&fit=crop" alt="Eleanor" />
+                        </div>
+                        <span className="font-headline font-bold text-3xl">Eleanor Saint-James</span>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Contact = () => (
+            <section className="py-40 bg-surface" id="contact">
+                <div className="max-w-[1400px] mx-auto px-10 grid grid-cols-1 lg:grid-cols-2 gap-32">
+                    <div>
+                        <h2 className="font-headline text-6xl text-primary font-bold mb-12">Begin Your <br/><span className="italic font-normal">Journey</span></h2>
+                        <p className="text-on-surface-variant text-xl mb-16 leading-relaxed max-w-lg font-light">Schedule a private consultation at our Savile Row atelier.</p>
+                        <div className="space-y-12">
+                            <div className="flex items-start gap-8">
+                                <span className="material-symbols-outlined text-secondary text-3xl">location_on</span>
+                                <div><h4 className="font-headline font-bold text-2xl text-primary mb-2">Our Studio</h4><p className="text-on-surface-variant text-lg">42 Savile Row, Mayfair, London</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="bg-surface-container-low p-16 rounded-sm shadow-premium">
+                        <form className="space-y-12">
+                            <div className="space-y-4">
+                                <label className="text-xs font-bold tracking-[0.2em] uppercase text-primary/60">Full Name</label>
+                                <input className="w-full bg-transparent border-b border-outline/30 focus:outline-none focus:border-secondary py-4 text-primary text-xl font-headline transition-all" placeholder="John Doe" type="text" />
+                            </div>
+                            <button className="w-full bg-primary text-on-primary py-6 font-bold tracking-[0.3em] uppercase hover:opacity-95 transition-all text-xs" type="submit">Send Your Inquiry</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="bg-surface-container-highest border-t border-outline/10 py-32">
+                <div className="max-w-[1400px] mx-auto px-10 text-center">
+                    <a className="text-3xl font-bold tracking-[0.3em] text-primary uppercase font-headline" href="#">The Atelier</a>
+                    <p className="text-on-surface-variant text-xs tracking-[0.4em] uppercase opacity-50 font-medium mt-16">© 2024 The Atelier Bespoke Tailoring. All Rights Reserved.</p>
+                </div>
+            </footer>
+        );
+
+        const App = () => (
+            <div>
+                <Navbar />
+                <main>
+                    <Hero />
+                    <Services />
+                    <Gallery />
+                    <Testimonial />
+                    <Contact />
+                </main>
+                <Footer />
+            </div>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+        window.addEventListener('load', () => { setTimeout(() => { document.getElementById('root').classList.add('loaded'); }, 100); });
+    </script>
+</body>
+</html>
